@@ -1,180 +1,125 @@
-<div align="center">
-  <br />
-    <a href="https://youtu.be/-AkIj8TG3Uc" target="_blank">
-      <img src="public/readme/readme-hero.webp" alt="Project Banner">
-    </a>
-  <br />
+# Cartograph
 
-  <div>
-    <img src="https://img.shields.io/badge/-Next.js_-black?style=for-the-badge&logo=nextdotjs&logoColor=white" />
-    <img src="https://img.shields.io/badge/-TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
-    <img src="https://img.shields.io/badge/-Tailwind-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" />
-    <br />
-    <img src="https://img.shields.io/badge/-Clerk-6C47FF?style=for-the-badge&logo=clerk&logoColor=white" />
-    <img src="https://img.shields.io/badge/-Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" />
-    <img src="https://img.shields.io/badge/-LangSmith-1C1C1C?style=for-the-badge&logo=langchain&logoColor=white" />
-    <img src="https://img.shields.io/badge/-CodeRabbit-FF6600?style=for-the-badge&logo=coderabbit&logoColor=white" />
-  </div>
+**Explore a codebase as a dependency map.** Cartograph analyzes a public JavaScript or TypeScript repository, extracts supported file relationships from source code, and presents an interactive graph. It can use an AI model to explain files and folders in their parsed context.
 
-  <h3 align="center">Cartograph | AI-Powered Codebase Dependency Mapper</h3>
+> This repository is based on the [Cartograph tutorial project](https://github.com/adrianhajdin/cartograph) by Adrian Hajdin / JavaScript Mastery. This copy adds setup and interview-study documentation. Project behavior should be verified for your own environment before relying on it.
 
-  <div align="center">
-    Build this project step by step with our detailed tutorial on <a href="https://www.youtube.com/watch?v=XUkNR-JfHwo" target="_blank"><b>JavaScript Mastery</b></a> YouTube. Join the JSM family!
-  </div>
-</div>
+## What it does
 
-## 📋 <a name="table">Table of Contents</a>
+- Resolves a public GitHub repository to a specific commit and analyzes supported source files.
+- Builds a dependency graph using `ts-morph` and project-specific resolution and framework conventions.
+- Renders a navigable map using React Flow and graph layout tools.
+- Stores organization-scoped analyses in Supabase Postgres with row-level security.
+- Uses OpenAI to explain files or folders and classify eligible files; caches answers and can trace AI calls through LangSmith.
 
-1. ✨ [Introduction](#introduction)
-2. ⚙️ [Tech Stack](#tech-stack)
-3. 🔋 [Features](#features)
-4. 🤸 [Quick Start](#quick-start)
-5. 🔗 [Assets](#links)
-6. 🚀 [More](#more)
+The map represents what the parser supports and resolves; it is not a guarantee that every runtime dependency is represented. AI-generated explanations can be incorrect and need human review.
 
-## 🚨 Tutorial
+**Current limitation:** The original project README describes an agent chat and `.env.example` mentions a `deep-agent/` service. That service and a corresponding `AGENT_URL` integration were not found in this checkout, so chat should be treated as unavailable until its implementation is supplied and verified.
 
-This repository contains the code corresponding to an in-depth tutorial available on our YouTube channel, <a href="https://www.youtube.com/@javascriptmastery/videos" target="_blank"><b>JavaScript Mastery</b></a>.
+## Architecture
 
-If you prefer visual learning, this is the perfect resource for you. Follow our tutorial to learn how to build projects like these step-by-step in a beginner-friendly manner!
+```mermaid
+flowchart LR
+  Browser[Browser: React and React Flow] --> Next[Next.js pages and server actions]
+  Next --> Clerk[Clerk identity and organizations]
+  Next --> GitHub[GitHub public repository at a pinned commit]
+  Next --> Parser[ts-morph parser and graph logic]
+  Next --> Supabase[Supabase Postgres and RLS]
+  Browser <--> Supabase
+  Next --> OpenAI[OpenAI explanations]
+  OpenAI -. optional tracing .-> LangSmith[LangSmith]
+```
 
-<a href="https://youtu.be/-AkIj8TG3Uc" target="_blank"><img src="https://github.com/sujatagunale/EasyRead/assets/151519281/1736fca5-a031-4854-8c09-bc110e3bc16d" /></a>
+## Technology
 
-## <a name="introduction">✨ Introduction</a>
+| Layer | Technology | Purpose |
+| --- | --- | --- |
+| Web application | Next.js, React, TypeScript | UI, server components and server actions |
+| Code analysis | TypeScript compiler API through ts-morph | Extract supported source relationships |
+| Graph visualization | React Flow, dagre | Navigate and lay out dependency graphs |
+| Identity | Clerk | User sign-in and organization context |
+| Data and realtime | Supabase, PostgreSQL | Persist analyses, enforce RLS and provide progress updates |
+| AI | OpenAI SDK | Explain and classify files and folders |
+| Observability | LangSmith | Optional AI tracing |
 
-Cartograph is a developer tool that turns any public TypeScript or JavaScript repository into an interactive dependency map. Modern engineering teams frequently ship AI-generated code without fully reading every underlying file, creating complex architectural webs with hidden imports and coupled modules. Cartograph solves this by parsing raw source code into navigable nodes and edges, allowing developers to immediately visualize dependency chains, evaluate blast radii before making edits, and ask AI models for context-aware explanations grounded entirely in true AST parsing.
+## Getting started
 
-Built around a strict core principle, Cartograph guarantees that every node and edge on the canvas comes directly from real code analysis rather than AI predictions. By keeping graph arithmetic pure and standalone, the AI agent is only permitted to explain and summarize verified structure. Packed with multi-tenant organization support via Clerk, row-level security on Supabase, and full observability tracing through LangSmith, Cartograph provides production-grade infrastructure for software teams navigating large codebases.
+### Prerequisites
 
-If you're getting started and need assistance or face any bugs, join our active Discord community with over **50k+** members. It's a place where people help each other out.
+- Node.js and npm, plus the project's pinned pnpm version (`10.32.1`).
+- A **Clerk development application** with Organizations enabled.
+- A **Supabase development project** configured to trust the Clerk application.
+- An **OpenAI API key** with access to the model snapshots configured in `lib/ai/client.ts` for AI features.
+- A LangSmith account and key only if AI tracing is enabled.
 
-<a href="https://discord.com/invite/n6EdbFJ" target="_blank"><img src="https://github.com/sujatagunale/EasyRead/assets/151519281/618f4872-1e10-42da-8213-1d69e486d02e" /></a>
+OpenAI API usage may require billing; model access depends on your account. Use dedicated development resources and avoid applying migrations to a database containing unrelated data.
 
-## <a name="tech-stack">⚙️ Tech Stack</a>
+### Install and configure
 
-- **[Next.js 16](https://nextjs.org/)** is a full-stack React framework that powers Cartograph using the App Router, Server Actions, and dynamic server-rendering capabilities for seamless frontend-backend integration.
-
-- **[TypeScript 5](https://www.typescriptlang.org/)** is a strongly typed superset of JavaScript that ensures strict type safety across the entire application and parser pipeline.
-
-- **[ts-morph](https://ts-morph.com/)** is a wrapper around the TypeScript Compiler API that parses source code files, imports, re-exports, and dynamic references into deterministic AST graph structures.
-
-- **[React Flow (@xyflow/react)](https://reactflow.dev/)** is an interactive canvas library used alongside dagre for laying out, rendering, and navigating complex codebase dependency graphs.
-
-- **[Clerk](https://jsm.dev/carto-clerk)** provides identity management and multi-tenant organization authorization, issuing tokens that govern user access throughout the platform.
-
-- **[Supabase](https://jsm.dev/carto-supabase)** supplies the Postgres database layer with strict Row-Level Security (RLS) policies enforced directly via JWT claims.
-
-- **[OpenAI SDK](https://platform.openai.com/)** drives the AI explanation and agentic inspection capabilities, providing answers grounded strictly in parsed code structures.
-
-- **[LangSmith](https://jsm.dev/carto-langsmith)** is an observability platform that traces every LLM call, records dataset runs, and evaluates model responses against exact ground-truth code metrics.
-
-- **[Tailwind CSS v4](https://tailwindcss.com/)** is a utility-first CSS framework that powers Cartograph's dense, high-information developer interface.
-
-- **[CodeRabbit](https://jsm.dev/carto-coderabbit)** is an AI code reviewer that automatically analyzes PRs to enforce architectural rules and codebase consistency.
-
-## <a name="features">🔋 Features</a>
-
-👉 **AST Codebase Parsing**: Converts public GitHub repositories into complete node-and-edge graph maps by parsing imports, re-exports, dynamic imports, and `require()` calls without relying on AI predictions.
-
-👉 **Interactive Canvas Mapping**: Zoom, expand folders into individual files, select modules, and view connected incoming and outgoing dependencies rendered via React Flow.
-
-👉 **Blast Radius Calculation**: Instant arithmetic over the graph structure to reveal exactly which files and downstream modules break if a specific file is changed.
-
-👉 **Grounded Module Explanations**: Contextual summaries generated for any file using only its real AST connections, with every mentioned filename hyperlinked directly on the map.
-
-👉 **Agentic Repository Chat**: Interactive agent panel that walks verified graph paths step-by-step to answer architectural questions without inventing non-existent files or relationships.
-
-👉 **Multi-Tenant Organizations**: Shared codebase analyses linked to Clerk organizations so team members collaborate from a single unified map.
-
-👉 **Row-Level Postgres Security**: Automatic data isolation across teams using Supabase Postgres policies evaluated directly against Clerk JWT claims.
-
-👉 **LangSmith Trace & Evaluation**: Full tracing of every AI execution call, cache hit verification, and benchmark evaluation against true repository file lists.
-
-And many more, including code architecture and reusability.
-
-## <a name="quick-start">🤸 Quick Start</a>
-
-Follow these steps to set up the project locally on your machine.
-
-**Prerequisites**
-
-Make sure you have the following installed on your machine:
-
-- [Git](https://git-scm.com/)
-- [Node.js](https://nodejs.org/en)
-- [pnpm](https://pnpm.io/) (Package Manager)
-
-**Cloning the Repository**
+Clone your copy of this repository, then:
 
 ```bash
-git clone https://github.com/adrianhajdin/cartograph.git
 cd cartograph
+npx --yes pnpm@10.32.1 install --frozen-lockfile
+cp .env.example .env.local
 ```
 
-**Installation**
+If pnpm 10.32.1 is already installed, `pnpm install --frozen-lockfile` also works. Add your development credentials to `.env.local`. It is ignored by Git; do not share or commit secrets.
 
-Install the project dependencies using pnpm:
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk's public application key |
+| `CLERK_SECRET_KEY` | Clerk's server-side secret |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | Sign-in and sign-up paths; defaults are in `.env.example` |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL`, `NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL` | Redirect paths; defaults are in `.env.example` |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase client key, protected by grants and RLS |
+| `SUPABASE_SECRET_KEY` | Privileged Supabase server key; keep private |
+| `OPENAI_API_KEY` | Required for model explanations and classification |
+| `LANGSMITH_TRACING`, `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT`, `LANGSMITH_ENDPOINT` | Optional AI tracing; set tracing to `false` if not using it |
+| `AGENT_URL` | Listed in the example, but no corresponding application integration was found in this checkout |
+
+Set up [Clerk third-party authentication in Supabase](https://supabase.com/docs/guides/auth/third-party/clerk), ensure the Clerk session contains the necessary role and organization claims, and add the `org_name` custom claim expected by `app/(workspace)/page.tsx`. Review and apply the checked-in `supabase/migrations/` to your dedicated development project before using database features. Verify row-level policies using test users and organizations.
+
+### Start the app
 
 ```bash
-pnpm install
+npx --yes pnpm@10.32.1 dev
 ```
 
-**Set Up Environment Variables**
+Open the URL printed in the terminal, usually [http://localhost:3000](http://localhost:3000). Create a user in the configured Clerk app, activate an organization, and submit a public JS/TS repository for analysis.
 
-Create a new file named `.env.local` in the root of your project and add the following content:
+## Useful commands
 
-```env
-# CLERK
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
-NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL=/
-NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=/
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
-CLERK_SECRET_KEY=
+| Command | Purpose |
+| --- | --- |
+| `npx --yes pnpm@10.32.1 dev` | Start the Next.js development server |
+| `npx --yes pnpm@10.32.1 build` | Create a production build |
+| `npx --yes pnpm@10.32.1 lint` | Run ESLint |
+| `node scripts/parse.ts .` | Parse this local checkout and print coverage |
+| `node scripts/parse.ts <directory> --out <file>` | Parse a directory and serialize the result |
 
-# SUPABASE
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
-SUPABASE_SECRET_KEY=
+The application asserts Clerk and Supabase configuration at startup. The standalone parser can run without these service credentials.
 
-# LANGSMITH
-LANGSMITH_TRACING=true
-LANGSMITH_API_KEY=
-LANGSMITH_PROJECT=cartograph
-LANGSMITH_ENDPOINT=https://api.smith.langchain.com
+## Project layout
 
-# OPENAI
-OPENAI_API_KEY=
-
-# Agent Service (deep-agent/, `pnpm dev` there).
-AGENT_URL=http://localhost:2024
+```text
+app/                  Next.js pages, layouts and server actions
+components/           map, progress, explanations and other UI
+lib/parser/           source walk, AST extraction and resolution
+lib/graph/            graph traversal, folding and views
+lib/pipeline/         GitHub ingestion and persistence stages
+lib/ai/               model clients, prompts, caching and tracing
+lib/supabase/         user-scoped and privileged database clients
+supabase/migrations/  PostgreSQL schema, policies and functions
+scripts/              command-line analysis and inspection tools
+interview/            project study guides and interview questions
 ```
 
-Replace the placeholder values with your real credentials. You can get these by signing up at: [**Clerk**](https://clerk.com/), [**Supabase**](https://supabase.com/), [**OpenAI**](https://platform.openai.com/), and [**LangSmith**](https://smith.langchain.com/).
+Start with the [interview guide](interview/README.md) for a beginner-friendly walkthrough and [project deep dive](interview/10-project-deep-dive.md) for data flows and interview preparation.
 
-**Running the Project**
+## Security and limitations
 
-```bash
-pnpm dev
-```
+This project handles untrusted source code and privileged database operations. Before production use, review authorization in server actions, Supabase RLS and service-role writes; validate cross-organization isolation; set API quotas; and evaluate parser coverage and model output. The presence of RLS or structured prompts is not proof of complete security or accuracy.
 
-Open [http://localhost:3000](http://localhost:3000) in your browser to view the project.
-
-## <a name="links">🔗 Assets</a>
-
-Assets and snippets used in the project can be found in the **[video kit](https://jsm.dev/carto-kit)**.
-
-<a href="https://jsm.dev/carto-kit" target="_blank">
-  <img src="public/readme/readme-videokit.webp" alt="Video Kit Banner">
-</a>
-
-## <a name="more">🚀 More</a>
-
-**Advance your skills with our Pro Course**
-
-Enjoyed creating this project? Dive deeper into our PRO courses for a richer learning adventure. They're packed with
-detailed explanations, cool features, and exercises to boost your skills. Give it a go!
-
-<a href="https://jsm.dev/ai" target="_blank">
-  <img src="public/readme/readme-jsmpro.webp" alt="Project Banner">
-</a>
+The original checkout contained no license file. No additional license is asserted here; review the original project's terms before reuse or redistribution beyond GitHub's fork functionality.
