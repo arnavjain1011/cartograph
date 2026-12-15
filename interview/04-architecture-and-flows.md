@@ -8,7 +8,7 @@ flowchart LR
   Next --> GH[GitHub public repository]
   Next --> Parser[ts-morph parser and graph logic]
   Next --> DB[Supabase Postgres and RLS]
-  Next --> AI[OpenAI]
+  Next --> AI[Gemini]
   AI -. optional traces .-> LS[LangSmith]
   Browser <--> DB
 ```
@@ -27,8 +27,8 @@ The analysis page reads permitted stored rows and reconstructs graph data. `lib/
 
 ## Explanation
 
-A server action reads analysis context through the user's Supabase client/RLS. For file explanations, the application fetches source at the analysed commit, compares its hash with the stored hash, builds a prompt and calls OpenAI on cache miss. AI output is probabilistic: real parsed context helps grounding but does not guarantee truth. Cache keys include task, model, prompt version and input; optional LangSmith tracing observes calls.
+A server action reads analysis context through the user's Supabase client/RLS. For file explanations, the application fetches source at the analysed commit, compares its hash with the stored hash, builds a prompt and calls Gemini on cache miss. AI output is probabilistic: real parsed context helps grounding but does not guarantee truth. Cache keys include task, model, prompt version and input; optional LangSmith tracing observes calls.
 
 ## Separate services and failures
 
-Clerk issues identity/session claims; Supabase stores data and enforces RLS; OpenAI creates text; LangSmith optionally records traces. A successful parser script does not prove auth, realtime, database migration or model usage works end to end. Review retries, source-download failures, rate limits, access policies, model cost and stale data.
+Clerk issues identity/session claims; Supabase stores data and enforces RLS; Gemini creates text; LangSmith optionally records traces. A successful parser script does not prove auth, realtime, database migration or model usage works end to end. Review retries, source-download failures, rate limits, access policies, model cost and stale data.

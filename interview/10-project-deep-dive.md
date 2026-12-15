@@ -14,7 +14,7 @@ As applications grow, developers need to understand relationships between files 
 - Supabase: PostgreSQL tables, row-level policies, privileged writes and realtime progress.
 - GitHub: unauthenticated fetches of public repo commits, archives and source at a SHA.
 - Parser and graph library: AST-based extraction, import resolution, framework conventions and graph calculations.
-- OpenAI: file/folder explanations and classification on demand.
+- Gemini: file/folder explanations and classification on demand.
 - LangSmith: optional traces for supported AI operations.
 
 These are independent failure and security boundaries. The user's browser key for Supabase is not the same as a privileged server key. A server action must authenticate and authorize before using privileged access.
@@ -28,7 +28,7 @@ flowchart LR
   S --> P[Parser and graph logic]
   S --> D[Supabase Postgres and RLS]
   UI <--> D
-  S --> O[OpenAI]
+  S --> O[Gemini]
   O -. optional tracing .-> L[LangSmith]
 ```
 
@@ -44,7 +44,7 @@ Next's App Router derives pages from files. `(workspace)` is a route group and `
 
 ## 5. Configuration and credentials
 
-`lib/env.ts` asserts four Clerk path/redirect settings, two Clerk keys, a Supabase URL and two Supabase keys at server startup. `.env.example` provides the paths but leaves the keys blank. `OPENAI_API_KEY` is checked on the first AI call rather than startup. LangSmith is optional and disabled if not enabled with a key.
+`lib/env.ts` asserts four Clerk path/redirect settings, two Clerk keys, a Supabase URL and two Supabase keys at server startup. `.env.example` provides the paths but leaves the keys blank. `GOOGLE_AI_API_KEY` is checked on the first AI call rather than startup. LangSmith is optional and disabled if not enabled with a key.
 
 `AGENT_URL` appears in `.env.example` with a comment about `deep-agent/`, but that directory and a source reference to the variable were not found. The README's chat claim therefore needs independent confirmation and likely missing source; do not claim chat works based only on documentation.
 
@@ -74,7 +74,7 @@ A good experiment: run the parser on a small test repository, draw the expected 
 
 ## 9. Data and tenant isolation
 
-The eight SQL migrations under `supabase/migrations/` define tables, constraints, functions, organization-based RLS, progress and AI cache. Read the SQL for exact grants and policy predicates. The user-scoped Supabase client obtains a Clerk token; Supabase must be configured to accept that issuer. Policies compare an organization ID from claims with row organization IDs.
+The nine SQL migrations under `supabase/migrations/` define tables, constraints, functions, organization-based RLS, progress and AI cache. Read the SQL for exact grants and policy predicates. The user-scoped Supabase client obtains a Clerk token; Supabase must be configured to accept that issuer. Policies compare an organization ID from claims with row organization IDs.
 
 The privileged admin client uses `SUPABASE_SECRET_KEY` and can bypass ordinary row policies. Therefore the server must derive organization and authorization from trusted identity and scope the writes correctly. RLS is defense in depth, not proof that every application path is safe. Verify cross-tenant cases with separate test organizations after setup.
 
@@ -82,7 +82,7 @@ The app expects an `org_name` custom session claim; the Supabase/Clerk integrati
 
 ## 10. AI explanation and classification
 
-`lib/ai/client.ts` defines exact model names for explanation and classification and creates the OpenAI client on demand. `lib/ai/tasks.ts` defines three tasks: file explanation, folder explanation and file classification. For file explanations, the app retrieves the relevant source at the analyzed SHA and verifies its SHA-256 hash against stored analysis data. It constructs context from the actual stored graph, applies a source size cap and requests text.
+`lib/ai/client.ts` configures a Gemini model for explanation and classification and creates the compatible client on demand. The model alias can change upstream. `lib/ai/tasks.ts` defines three tasks: file explanation, folder explanation and file classification. For file explanations, the app retrieves the relevant source at the analyzed SHA and verifies its SHA-256 hash against stored analysis data. It constructs context from the actual stored graph, applies a source size cap and requests text.
 
 The classification call asks for a structured role from a fixed set; model-derived roles are distinguished from convention-derived structural roles. Structured output constrains shape and allowed labels, but not truth. Model-generated prose remains probabilistic and can be influenced by malicious content in a repository.
 
@@ -117,7 +117,7 @@ Postgres supports relations, constraints and RLS; MongoDB can be a valid documen
 - Sign-in or organization fails: check matching Clerk development keys, organization settings and session claims.
 - Data access denied: check Clerk/Supabase third-party integration, role and org claims, migrations and RLS for the test user.
 - Analysis fails: check the public GitHub URL, rate limits, commit/archive fetch, stage errors and parser coverage.
-- Explanation fails: check OpenAI key, billing and access to the exact configured model; inspect the server error and optional tracing state.
+- Explanation fails: check the Gemini key, billing and access to the configured model; inspect the server error and optional tracing state.
 - Chat missing: the separate agent directory is absent in this checkout; don't repeatedly change credentials to fix missing code.
 
 Never paste tokens, full database connection strings or private repository contents into public issues.

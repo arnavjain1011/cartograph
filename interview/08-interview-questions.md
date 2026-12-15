@@ -18,7 +18,7 @@ A file can be represented as a node and a dependency relationship as a directed 
 The parser builds the supported relationships from source; the model turns selected context into a readable explanation. This reduces reliance on invented graph structure, but a generated explanation can still be wrong or incomplete. Verify the context and validate answers.
 
 ### 6. How do model explanations work?
-Server actions first read accessible stored analysis context. For a file, source is fetched at the analyzed commit and compared to the stored content hash. On a cache miss the worker logic builds a prompt, calls the configured OpenAI model, and stores an answer. Inspect `app/(workspace)/analyses/[id]/actions.ts` and `lib/ai/tasks.ts`.
+Server actions first read accessible stored analysis context. For a file, source is fetched at the analyzed commit and compared to the stored content hash. On a cache miss the worker logic builds a prompt, calls the configured Gemini model, and stores an answer. Inspect `app/(workspace)/analyses/[id]/actions.ts` and `lib/ai/tasks.ts`.
 
 ### 7. Why hash source?
 A content hash helps check that the fetched bytes match what was analyzed. If the bytes differ, explaining them as if they were the mapped source would be misleading. A hash does not by itself establish that the code is safe or the analysis complete.

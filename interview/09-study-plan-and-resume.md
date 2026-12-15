@@ -12,7 +12,7 @@
 
 ## Week 2: applied AI and backend depth
 
-1. Trace a file explanation from UI to server action, source hash check, cache and OpenAI call.
+1. Trace a file explanation from UI to server action, source hash check, cache and Gemini call.
 2. Study prompts, model names, structured outputs, caching, tracing, injection and evaluation.
 3. Test service failures, rate limits and re-analysis on development data; document results.
 4. Create cross-organization authorization cases and think through privileged writes.

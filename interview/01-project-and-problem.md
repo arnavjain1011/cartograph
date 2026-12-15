@@ -1,6 +1,6 @@
 # What is Cartograph?
 
-Cartograph aims to help developers understand an unfamiliar JavaScript or TypeScript codebase. Given a public GitHub repository, it downloads a particular commit, parses source files and imports, stores the resulting dependency graph, and presents an interactive map. It can use an OpenAI model to explain a file or folder using source and graph context.
+Cartograph aims to help developers understand an unfamiliar JavaScript or TypeScript codebase. Given a public GitHub repository, it downloads a particular commit, parses source files and imports, stores the resulting dependency graph, and presents an interactive map. It can use a Gemini model to explain a file or folder using source and graph context.
 
 Imagine inheriting a codebase with hundreds of files. Before changing an authentication helper, you want to know what imports it and which parts might be affected. Manually opening files one at a time is slow. A dependency map gives you a starting point; graph traversal can help explore upstream and downstream relationships. The graph is based on the parser's supported syntax and resolution, so it must not be mistaken for proof of every runtime dependency or guarantee that a change is safe.
 

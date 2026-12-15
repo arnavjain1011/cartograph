@@ -4,12 +4,12 @@ import { wrapOpenAI } from "langsmith/wrappers/openai";
 // The one place the AI client is constructed. A client built anywhere else
 // would work and silently go untraced, so nothing else imports "openai".
 
-// Exact snapshots, never a moving alias: an alias changes the model under a
-// cached answer without changing its key. Each model is part of its own
-// tasks' cache keys, so re-pinning one invalidates only its own answers.
+// Google's stable model alias may change over time. Model names are part of
+// cache keys; bump the prompt version if answers must be refreshed after an
+// upstream alias update.
 export const MODELS = {
-  explain: "gpt-5.5-2026-04-23",
-  classify: "gpt-5.4-mini-2026-03-17",
+  explain: "gemini-3.5-flash-lite",
+  classify: "gemini-3.5-flash-lite",
 } as const;
 
 export type TracingStatus = { on: true; project: string } | { on: false; reason: string };
@@ -28,9 +28,12 @@ let client: OpenAI | null = null;
 // that needed it with a message saying so, not the server's boot.
 export function ai(): OpenAI {
   if (client) return client;
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
-  if (!apiKey) throw new Error("OPENAI_API_KEY isn't set in .env.local, so nothing can be explained");
-  client = wrapOpenAI(new OpenAI({ apiKey }), { tracingEnabled: tracingStatus().on });
+  const apiKey = process.env.GOOGLE_AI_API_KEY?.trim();
+  if (!apiKey) throw new Error("GOOGLE_AI_API_KEY isn't set in .env.local, so nothing can be explained");
+  client = wrapOpenAI(
+    new OpenAI({ apiKey, baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/" }),
+    { tracingEnabled: tracingStatus().on },
+  );
   return client;
 }
 

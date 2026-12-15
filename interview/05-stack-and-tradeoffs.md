@@ -9,7 +9,7 @@ These are plausible engineering tradeoffs, not claims about the original author'
 | React Flow and dagre | Interactive graph and layout | Custom SVG gives control but requires more editor and interaction work |
 | Clerk | Authentication, sessions and organizations | Implementing auth yourself increases control and security responsibility |
 | Supabase/Postgres | Relational storage, RLS and realtime | Custom Postgres plus server/WebSocket infrastructure gives control with more operations |
-| OpenAI SDK | Model-based explanation and classification | Another provider or local model may change quality, cost, privacy and latency |
+| Gemini via OpenAI-compatible SDK | Model-based explanation and classification | Another provider or local model may change quality, cost, privacy and latency |
 | LangSmith | Optional AI tracing | Other observability tools or structured logs; traces need privacy and retention decisions |
 
 **Why use a parser before AI?** Static analysis extracts supported source relationships reproducibly; the model can explain that context but should not be trusted to invent graph edges. Static analysis has limits: dynamic runtime behavior, unsupported imports, resolution rules and excluded files can be missing.

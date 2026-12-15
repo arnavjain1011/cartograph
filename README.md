@@ -10,7 +10,7 @@
 - Builds a dependency graph using `ts-morph` and project-specific resolution and framework conventions.
 - Renders a navigable map using React Flow and graph layout tools.
 - Stores organization-scoped analyses in Supabase Postgres with row-level security.
-- Uses OpenAI to explain files or folders and classify eligible files; caches answers and can trace AI calls through LangSmith.
+- Uses Google Gemini to explain files or folders and classify eligible files; caches answers and can trace AI calls through LangSmith.
 
 The map represents what the parser supports and resolves; it is not a guarantee that every runtime dependency is represented. AI-generated explanations can be incorrect and need human review.
 
@@ -26,8 +26,8 @@ flowchart LR
   Next --> Parser[ts-morph parser and graph logic]
   Next --> Supabase[Supabase Postgres and RLS]
   Browser <--> Supabase
-  Next --> OpenAI[OpenAI explanations]
-  OpenAI -. optional tracing .-> LangSmith[LangSmith]
+  Next --> Gemini[Gemini explanations]
+  Gemini -. optional tracing .-> LangSmith[LangSmith]
 ```
 
 ## Technology
@@ -39,7 +39,7 @@ flowchart LR
 | Graph visualization | React Flow, dagre | Navigate and lay out dependency graphs |
 | Identity | Clerk | User sign-in and organization context |
 | Data and realtime | Supabase, PostgreSQL | Persist analyses, enforce RLS and provide progress updates |
-| AI | OpenAI SDK | Explain and classify files and folders |
+| AI | Gemini via the OpenAI-compatible SDK | Explain and classify files and folders |
 | Observability | LangSmith | Optional AI tracing |
 
 ## Getting started
@@ -49,10 +49,10 @@ flowchart LR
 - Node.js and npm, plus the project's pinned pnpm version (`10.32.1`).
 - A **Clerk development application** with Organizations enabled.
 - A **Supabase development project** configured to trust the Clerk application.
-- An **OpenAI API key** with access to the model snapshots configured in `lib/ai/client.ts` for AI features.
+- A **Google Gemini API key** with access to the model configured in `lib/ai/client.ts` for AI features.
 - A LangSmith account and key only if AI tracing is enabled.
 
-OpenAI API usage may require billing; model access depends on your account. Use dedicated development resources and avoid applying migrations to a database containing unrelated data.
+Gemini API usage and model access depend on your Google account and plan; usage may incur charges. Use dedicated development resources and avoid applying migrations to a database containing unrelated data.
 
 ### Install and configure
 
@@ -75,7 +75,7 @@ If pnpm 10.32.1 is already installed, `pnpm install --frozen-lockfile` also work
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase client key, protected by grants and RLS |
 | `SUPABASE_SECRET_KEY` | Privileged Supabase server key; keep private |
-| `OPENAI_API_KEY` | Required for model explanations and classification |
+| `GOOGLE_AI_API_KEY` | Required for Gemini explanations and classification |
 | `LANGSMITH_TRACING`, `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT`, `LANGSMITH_ENDPOINT` | Optional AI tracing; set tracing to `false` if not using it |
 | `AGENT_URL` | Listed in the example, but no corresponding application integration was found in this checkout |
 
